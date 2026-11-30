@@ -1,0 +1,21 @@
+[project]
+name = "job-fit-analyzer"
+version = "0.1.0"
+description = "Score a resume against a job description, requirement by requirement, with verified evidence."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["anthropic>=2.0,<3"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["job_fit*"]
+
+[tool.setuptools.package-data]
+job_fit = ["prompts/*.txt"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
