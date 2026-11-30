@@ -4,7 +4,7 @@
 
 Paste in a job description and a resume. You get a fit score, a table of every requirement marked *Met*, *Partial* or *Gap* with quoted evidence, the must-have gaps most likely to fail screening, and honest next steps.
 
-**Live demo:** _coming soon (Streamlit Community Cloud)_. Runs in the browser: see a finished analysis instantly, or try your own job description and resume.
+**Live demo: [rakesh-job-fit-analyzer.streamlit.app](https://rakesh-job-fit-analyzer.streamlit.app)**. Runs in the browser: see a finished Claude analysis instantly, or try your own job description and resume.
 
 ## Why I built this
 
