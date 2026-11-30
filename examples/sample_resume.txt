@@ -1,0 +1,18 @@
+Alex Morgan (fictional sample candidate)
+Product Manager
+
+EXPERIENCE
+
+Product Manager, Brightline Software (2019 - Present)
+- Own the roadmap for a B2B SaaS invoicing product used by 2,000 small businesses.
+- Improved product adoption 35% by redesigning onboarding for new merchant accounts.
+- Defined KPIs and built usage dashboards in SQL and Looker for the leadership team.
+- Launched card payments and automated payouts, growing payment volume 50%.
+- Aligned engineering, design and sales teams on quarterly priorities.
+
+Business Analyst, Clearpath Retail (2016 - 2019)
+- Gathered requirements for the seller portal of a two-sided retail marketplace.
+- Wrote user stories and acceptance criteria for a team of 8 engineers.
+
+EDUCATION
+B.Sc. Computer Science, State University

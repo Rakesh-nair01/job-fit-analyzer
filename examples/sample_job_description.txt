@@ -1,0 +1,16 @@
+Senior Product Manager, Merchant Platform (fictional example)
+
+Northwind Commerce is hiring a Senior Product Manager to own our merchant onboarding and growth tools.
+
+Requirements:
+- 5+ years of product management experience in B2B SaaS
+- Proven track record improving product adoption and activation
+- Experience defining KPIs and using SQL or BI tools to analyse product usage
+- Experience running A/B tests and experiments
+- Ability to influence engineering, design and sales without direct authority
+- Experience with payments or fintech products
+
+Preferred:
+- Experience with marketplaces or multi-sided platforms
+- Familiarity with AI/LLM-powered features
+- Fluency in Spanish
