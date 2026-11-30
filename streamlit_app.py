@@ -10,6 +10,7 @@ Cost and safety model:
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -43,15 +44,16 @@ def sample(name: str) -> str:
 
 
 @st.cache_data(show_spinner=False)
-def showcase_reports(has_key: bool) -> tuple[FitReport | None, FitReport]:
-    """AI report (if the owner key is configured) and offline baseline for the fixed sample."""
-    jd, resume = sample("sample_job_description.txt"), sample("sample_resume.txt")
-    baseline = analyze(jd, resume, mode="offline")
-    ai = None
-    if has_key:
-        import anthropic
-        ai = analyze(jd, resume, mode="llm", client=anthropic.Anthropic(api_key=owner_key()))
-    return ai, baseline
+def baseline_showcase() -> FitReport:
+    return analyze(sample("sample_job_description.txt"), sample("sample_resume.txt"), mode="offline")
+
+
+@st.cache_data(show_spinner=False)
+def ai_showcase() -> FitReport:
+    """Claude analysis of the fixed sample, using the owner's key. Failures raise and are not cached."""
+    import anthropic
+    return analyze(sample("sample_job_description.txt"), sample("sample_resume.txt"), mode="llm",
+                   client=anthropic.Anthropic(api_key=owner_key()))
 
 
 def render(report: FitReport, key: str) -> None:
@@ -108,11 +110,15 @@ showcase, try_it, how = st.tabs(["Showcase", "Try it yourself", "How it works"])
 
 with showcase:
     st.caption("A fictional job description and a fictional resume, analysed by the tool.")
-    with st.spinner("Loading the analysis…"):
-        try:
-            ai_report, baseline_report = showcase_reports(bool(owner_key()))
-        except Exception:
-            ai_report, baseline_report = None, showcase_reports(False)[1]
+    baseline_report = baseline_showcase()
+    ai_report, ai_error = None, None
+    if owner_key():
+        with st.spinner("Loading the Claude analysis…"):
+            try:
+                ai_report = ai_showcase()
+            except Exception as exc:  # shown to visitors by type only; details go to the server log
+                ai_error = type(exc).__name__
+                print(f"[showcase] Claude analysis failed: {type(exc).__name__}: {exc}", file=sys.stderr)
     if ai_report:
         st.subheader("Claude analysis (AI mode)")
         render(ai_report, "ai")
@@ -120,8 +126,12 @@ with showcase:
                 f"**{baseline_report.score:.0f}/100**. It can't see that, for example, "
                 "“improved product adoption 35%” meets an adoption requirement.")
     else:
-        st.info("Showing the offline keyword baseline. The Claude analysis appears here once the "
-                "owner's API key is configured.")
+        if ai_error:
+            st.warning(f"The Claude analysis couldn't load right now ({ai_error}), so this shows the "
+                       "offline keyword baseline instead.")
+        else:
+            st.info("Showing the offline keyword baseline. The Claude analysis appears here once the "
+                    "owner's API key is configured.")
         render(baseline_report, "base")
     with st.expander("See the sample job description and resume"):
         a, b = st.columns(2)
