@@ -32,7 +32,7 @@ Job description ──► 1. Extract requirements ──► 2. Assess each one �
 | Unverifiable evidence downgrades the status | Wrong answers should fail safe: a false "Gap" costs a minute of review, a false "Met" can cost an interview. |
 | Must-haves weigh 2x; must-have gaps shown separately | Mirrors how screening works: one missing hard requirement can outweigh several nice-to-haves. |
 | Suggestions may only reword existing content or propose learning | The tool helps you present what's true, not invent what isn't. |
-| Temperature 0 and strict JSON output | Repeatable results that can be parsed and tested. |
+| Strict JSON output, parsed and validated in code | Results can be checked, tested and rendered reliably. |
 | An offline keyword baseline | Lets anyone try the tool without an API key, and gives a baseline to measure the LLM against. |
 
 ## Example
