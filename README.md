@@ -4,6 +4,8 @@
 
 Paste in a job description and a resume. You get a fit score, a table of every requirement marked *Met*, *Partial* or *Gap* with quoted evidence, the must-have gaps most likely to fail screening, and honest next steps.
 
+**Live demo:** _coming soon (Streamlit Community Cloud)_. Runs in the browser: see a finished analysis instantly, or try your own job description and resume.
+
 ## Why I built this
 
 During my own job search I kept doing the same analysis by hand: list the requirements, find the proof in my resume, decide what's missing, and tailor the resume without overstating anything. AI tools sped that up, but they had a habit of being *too* helpful, "finding" experience that wasn't there or suggesting claims I couldn't back up in an interview.
@@ -64,6 +66,21 @@ python -m job_fit --jd my_job.txt --resume my_resume.txt --out report.md
 
 Use plain-text files for the job description and resume. Choose a different Claude model with `--model` or the `JOBFIT_MODEL` environment variable.
 
+### Web app
+
+```bash
+streamlit run streamlit_app.py
+```
+
+The web app has three tabs:
+- **Showcase:** a finished analysis of the fictional sample, ready the moment the page opens.
+- **Try it yourself:** paste or upload (.txt, .md or .pdf) a job description and resume. Visitors can enter their own Anthropic API key for the AI analysis; without one, the free offline baseline runs.
+- **How it works:** the method in four steps.
+
+**Cost and safety design:** the owner's API key is used only to analyse the fixed sample in the Showcase tab, and that result is cached, so visitors can't spend it. Visitor keys are used for a single request and never stored, and inputs are capped at 20,000 characters.
+
+**Deploying on Streamlit Community Cloud:** create an app from this repository with `streamlit_app.py` as the main file, then add `ANTHROPIC_API_KEY = "..."` under the app's **Secrets**. Never commit keys to the repository (`.streamlit/secrets.toml` is git-ignored).
+
 ## Testing and evaluation
 
 ```bash
@@ -71,23 +88,23 @@ pip install pytest
 python -m pytest
 ```
 
-The tests run without an API key. They cover the scoring rules, the evidence check, and an end-to-end run with a fake Claude client that deliberately returns an **invented quote**, confirming the guardrail removes it and downgrades the requirement.
+The tests run without an API key. They cover the scoring rules, the evidence check, file uploads, the web app (run headless), and an end-to-end run with a fake Claude client that deliberately returns an **invented quote**, confirming the guardrail removes it and downgrades the requirement.
 
 **Measuring quality.** The next step is a small labelled set: real job descriptions and resumes with a human-judged status for each requirement. That makes it possible to compare the Claude mode against the baseline on agreement with human judgment, the false-"Met" rate (the costly error), and how often the quote check fires.
 
 ## Limitations
 
 - It judges what the resume **says**, not the person. Experience that isn't written down shows up as a gap, by design.
-- Plain-text input only for now (no PDF or Word parsing).
+- The command line takes plain text; the web app also reads PDFs. Word files aren't supported yet, and PDFs with unusual layouts may extract imperfectly.
 - The quote check proves a quote exists, not that it truly supports the requirement. Final judgment still sits with a human reviewer.
 - Don't paste resumes you don't have permission to share into any third-party AI service.
 
 ## Roadmap
 
-- [ ] PDF and Word resume input
+- [x] Simple web interface (Streamlit), with PDF upload
+- [ ] Word resume input
 - [ ] Labelled evaluation set and accuracy report
 - [ ] Side-by-side comparison of multiple job descriptions
-- [ ] Simple web interface
 
 ## About
 
