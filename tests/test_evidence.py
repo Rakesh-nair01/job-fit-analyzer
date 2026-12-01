@@ -26,3 +26,9 @@ def test_verify_keeps_real_evidence():
     a = Assessment(Requirement("R1", "SQL"), Status.MET, evidence=["Built dashboards in Tableau and SQL"])
     verify(a, RESUME)
     assert a.status == Status.MET and a.verified
+
+
+def test_pdf_ligatures_do_not_break_quotes():
+    from job_fit.evidence import quote_in_resume
+    resume = "I work deeply with engineers on technical trade-oﬀs and eﬃciency."
+    assert quote_in_resume("work deeply with engineers on technical trade-offs", resume)
