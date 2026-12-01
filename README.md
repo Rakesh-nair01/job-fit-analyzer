@@ -4,6 +4,8 @@
 
 Paste in a job description and a resume. You get a fit score, a table of every requirement marked *Met*, *Partial* or *Gap* with quoted evidence, the must-have gaps most likely to fail screening, and honest next steps.
 
+Then, for the interview: **Interview Prep** researches the company online and gives you its *Company Culture* and *Current Trends*, a *Realistic* and an *Ambitious Expected Salary* based on your current CTC and public salary data, topics to *Prepare About*, and a 20-question *Mock Interview* (8 hard, 8 medium, 4 easy), with source links.
+
 **Live demo: [rakesh-job-fit-analyzer.streamlit.app](https://rakesh-job-fit-analyzer.streamlit.app)**. Runs in the browser: see a finished Claude analysis instantly, or try your own job description and resume.
 
 ## Why I built this
@@ -24,6 +26,16 @@ Job description ──► 1. Extract requirements ──► 2. Assess each one �
 3. **Verify evidence (the guardrail).** Every quote is checked against the resume text in code. Quotes that can't be found are thrown away, and the requirement is downgraded. A model can't talk its way to a "Met".
 4. **Score and report.** Must-haves count double. Must-have gaps are flagged as likely screening risks.
 
+### Interview prep
+
+```
+Job description ──► 1. Research (Claude + web search) ──► 2. Synthesise ──► 3. Check in code
++ current CTC          reviews, news, salary data,          salary, topics,     salary order, below-CTC flag,
+                       focus areas, with source links       mock interview      8 / 8 / 4 question quota
+```
+
+Every rating and salary figure must come with a source URL. If web search isn't available on the API key, the tool says so plainly and labels the company details as unsourced.
+
 ## Product decisions
 
 | Decision | Why |
@@ -33,6 +45,8 @@ Job description ──► 1. Extract requirements ──► 2. Assess each one �
 | Must-haves weigh 2x; must-have gaps shown separately | Mirrors how screening works: one missing hard requirement can outweigh several nice-to-haves. |
 | Suggestions may only reword existing content or propose learning | The tool helps you present what's true, not invent what isn't. |
 | Strict JSON output, parsed and validated in code | Results can be checked, tested and rendered reliably. |
+| Interview prep shows its sources and its warnings | Salary advice is only as good as its data. Showing the links, and flagging a figure below your current pay, keeps the person in charge of the number they ask for. |
+| Mock interview quotas are enforced in code | "8 hard, 8 medium, 4 easy" is a promise to the user; missing questions are requested again rather than silently dropped. |
 | An offline keyword baseline | Lets anyone try the tool without an API key, and gives a baseline to measure the LLM against. |
 
 ## Example
@@ -62,6 +76,10 @@ python -m job_fit --jd examples/sample_job_description.txt --resume examples/sam
 # Full AI analysis with Claude
 export ANTHROPIC_API_KEY=your-key-here
 python -m job_fit --jd my_job.txt --resume my_resume.txt --out report.md
+
+# Add interview prep (current CTC in the given currency)
+python -m job_fit --jd my_job.txt --resume my_resume.txt --prep --ctc 4160000 --currency INR \
+    --location "Ahmedabad, India" --prep-out prep.md
 ```
 
 Use plain-text files for the job description and resume. Choose a different Claude model with `--model` or the `JOBFIT_MODEL` environment variable.
@@ -74,10 +92,10 @@ streamlit run streamlit_app.py
 
 The web app has three tabs:
 - **Showcase:** a finished analysis of the fictional sample, ready the moment the page opens.
-- **Try it yourself:** paste or upload (.txt, .md or .pdf) a job description and resume. Visitors can enter their own Anthropic API key for the AI analysis; without one, the free offline baseline runs.
+- **Try it yourself:** paste or upload (.txt, .md or .pdf) a job description and resume. Visitors can enter their own Anthropic API key for the AI analysis; without one, the free offline baseline runs. With a key, they can also generate **Interview Prep** (company name, current CTC and location are the extra inputs).
 - **How it works:** the method in four steps.
 
-**Cost and safety design:** the owner's API key is used only to analyse the fixed sample in the Showcase tab, and that result is cached, so visitors can't spend it. Visitor keys are used for a single request and never stored, and inputs are capped at 20,000 characters.
+**Cost and safety design:** the owner's API key is used only to analyse the fixed sample in the Showcase tab, and that result is cached, so visitors can't spend it. Interview prep always runs on the visitor's key. Visitor keys are used for a single request and never stored, and inputs are capped at 20,000 characters.
 
 **Deploying on Streamlit Community Cloud:** create an app from this repository with `streamlit_app.py` as the main file, then add `ANTHROPIC_API_KEY = "..."` under the app's **Secrets**. Never commit keys to the repository (`.streamlit/secrets.toml` is git-ignored).
 
@@ -97,11 +115,13 @@ The tests run without an API key. They cover the scoring rules, the evidence che
 - It judges what the resume **says**, not the person. Experience that isn't written down shows up as a gap, by design.
 - The command line takes plain text; the web app also reads PDFs. Word files aren't supported yet, and PDFs with unusual layouts may extract imperfectly.
 - The quote check proves a quote exists, not that it truly supports the requirement. Final judgment still sits with a human reviewer.
+- Salary figures and company details come from public web sources, which can be thin or out of date, especially outside the US. Check the source links before you name a number.
 - Don't paste resumes you don't have permission to share into any third-party AI service.
 
 ## Roadmap
 
 - [x] Simple web interface (Streamlit), with PDF upload
+- [x] Interview prep: company culture, trends, salary guidance, topics and a mock interview
 - [ ] Word resume input
 - [ ] Labelled evaluation set and accuracy report
 - [ ] Side-by-side comparison of multiple job descriptions
