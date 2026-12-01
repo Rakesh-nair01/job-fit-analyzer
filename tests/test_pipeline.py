@@ -59,3 +59,11 @@ def test_offline_finds_requirements_without_headings():
     report = analyze(jd, (EXAMPLES / "sample_resume.txt").read_text(), mode="offline")
     texts = [a.requirement.text for a in report.assessments]
     assert len(texts) == 2 and report.assessments[1].requirement.priority.value == "preferred"
+
+
+def test_plus_in_a_later_clause_keeps_requirement_must():
+    from job_fit.offline import extract_requirements
+    _, reqs = extract_requirements("PM\nWhat we're looking for\n"
+                                   "- 4+ years in payments or fintech; experience with global launches is a plus.\n"
+                                   "- Familiarity with WordPress is a plus.")
+    assert [r.priority.value for r in reqs] == ["must", "preferred"]

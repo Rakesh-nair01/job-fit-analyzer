@@ -40,12 +40,19 @@ def extract_requirements(job_description: str) -> tuple[str, list[Requirement]]:
         m = BULLET.match(line)
         if in_section and m:
             text = m.group(1).strip()
-            preferred = preferred_section or any(h in text.lower() for h in PREFERRED_HINTS)
+            preferred = preferred_section or _is_preferred(text)
             reqs.append(Requirement(id=f"R{len(reqs) + 1}", text=text,
                                     priority=Priority.PREFERRED if preferred else Priority.MUST))
     if not reqs:
         reqs = _fallback_requirements(job_description)
     return title, reqs
+
+
+def _is_preferred(text: str) -> bool:
+    """Only the main clause decides: in "4+ years in fintech; global launches are a plus", the
+    "plus" applies to the second clause, so the requirement itself stays a must-have."""
+    main = re.split(r";|\.\s|, (?:and |but )?(?:ideally|experience with)", text, maxsplit=1)[0].lower()
+    return any(h in main for h in PREFERRED_HINTS)
 
 
 def _fallback_requirements(job_description: str, limit: int = 15) -> list[Requirement]:
@@ -57,7 +64,7 @@ def _fallback_requirements(job_description: str, limit: int = 15) -> list[Requir
     for text in candidates:
         text = text.strip(" -*\u2022\t")
         if 4 <= len(text.split()) <= 60 and REQUIREMENT_HINT.search(text):
-            preferred = any(h in text.lower() for h in PREFERRED_HINTS)
+            preferred = _is_preferred(text)
             reqs.append(Requirement(id=f"R{len(reqs) + 1}", text=text,
                                     priority=Priority.PREFERRED if preferred else Priority.MUST))
             if len(reqs) == limit:

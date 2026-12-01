@@ -9,12 +9,13 @@ report never credits a candidate with experience they did not write down.
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from .models import Assessment, Status
 
 
 def _normalise(text: str) -> str:
-    text = text.lower()
+    text = unicodedata.normalize("NFKC", text).lower()   # PDF ligatures such as "ﬀ" become "ff"
     text = re.sub(r"[‘’“”]", "'", text)   # curly quotes
     text = re.sub(r"[–—]", "-", text)                 # dashes
     text = re.sub(r"[^a-z0-9%$+.'\- ]+", " ", text)
