@@ -16,8 +16,11 @@ the their this to with you your we will who what able ability experience years s
 proven working work using use including such other related across within plus etc""".split())
 PREFERRED_HINTS = ("preferred", "nice to have", "nice-to-have", "plus", "bonus", "ideally", "even better")
 SECTION_PREFERRED = re.compile(r"(preferred|nice to have|nice-to-have|bonus|even better)", re.I)
-SECTION_ANY = re.compile(r"^\s*(requirements|qualifications|what you.ll bring|what we.re looking for|"
-                         r"must[- ]haves?|preferred|nice to have|nice-to-have|bonus|even better.*)\s*:?\s*$", re.I)
+SECTION_ANY = re.compile(r"^\s*#*\s*(requirements|qualifications|what you.ll bring|what we.re looking for|"
+                         r"must[- ]haves?|preferred|nice to have|nice-to-have|bonus|even better|about you|"
+                         r"who you are|you have|you will have|skills|what you.ll need|what you need)\b.*?:?\s*$", re.I)
+REQUIREMENT_HINT = re.compile(r"\b(experience|years|knowledge|familiar|proficien|understanding|ability|"
+                              r"skills?|degree|track record|comfortable|fluent|expertise)\w*", re.I)
 BULLET = re.compile(r"^\s*(?:[-*\u2022o]|\d+[.)])\s+(.*)$")
 
 
@@ -40,7 +43,26 @@ def extract_requirements(job_description: str) -> tuple[str, list[Requirement]]:
             preferred = preferred_section or any(h in text.lower() for h in PREFERRED_HINTS)
             reqs.append(Requirement(id=f"R{len(reqs) + 1}", text=text,
                                     priority=Priority.PREFERRED if preferred else Priority.MUST))
+    if not reqs:
+        reqs = _fallback_requirements(job_description)
     return title, reqs
+
+
+def _fallback_requirements(job_description: str, limit: int = 15) -> list[Requirement]:
+    """For postings without a recognised heading: use requirement-like bullets, then sentences."""
+    candidates = [m.group(1).strip() for m in map(BULLET.match, job_description.splitlines()) if m]
+    if not any(REQUIREMENT_HINT.search(c) for c in candidates):
+        candidates = re.split(r"(?<=[.;!?])\s+|\n+", job_description)
+    reqs = []
+    for text in candidates:
+        text = text.strip(" -*\u2022\t")
+        if 4 <= len(text.split()) <= 60 and REQUIREMENT_HINT.search(text):
+            preferred = any(h in text.lower() for h in PREFERRED_HINTS)
+            reqs.append(Requirement(id=f"R{len(reqs) + 1}", text=text,
+                                    priority=Priority.PREFERRED if preferred else Priority.MUST))
+            if len(reqs) == limit:
+                break
+    return reqs
 
 
 def _sentences(resume: str) -> list[str]:

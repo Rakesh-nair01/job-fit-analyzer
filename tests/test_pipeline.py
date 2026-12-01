@@ -51,3 +51,11 @@ def test_offline_mode_runs_on_examples():
                      (EXAMPLES / "sample_resume.txt").read_text(), mode="offline")
     assert report.assessments and 0 <= report.score <= 100
     assert all(a.verified for a in report.assessments)
+
+
+def test_offline_finds_requirements_without_headings():
+    jd = ("Senior Product Manager\nWe are hiring a PM with 5+ years of B2B SaaS experience. "
+          "You enjoy talking to customers. Familiarity with SQL is a plus.")
+    report = analyze(jd, (EXAMPLES / "sample_resume.txt").read_text(), mode="offline")
+    texts = [a.requirement.text for a in report.assessments]
+    assert len(texts) == 2 and report.assessments[1].requirement.priority.value == "preferred"
