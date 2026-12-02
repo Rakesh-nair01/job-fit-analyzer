@@ -9,7 +9,7 @@ dependencies = ["anthropic>=2.0,<3"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
-web = ["streamlit>=1.50,<2", "pypdf>=5,<8", "pandas>=2"]
+web = ["streamlit>=1.50,<2", "pypdf>=5,<8", "python-docx>=1.1,<2", "beautifulsoup4>=4.12,<5", "requests>=2.31,<3"]
 
 [tool.setuptools.packages.find]
 include = ["job_fit*"]
