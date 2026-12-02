@@ -2,7 +2,9 @@
 
 **AI-powered tool that scores a resume against a job description, requirement by requirement, and refuses to credit experience the resume doesn't actually show.**
 
-Paste in a job description and a resume. You get a fit score, a table of every requirement marked *Met*, *Partial* or *Gap* with quoted evidence, the must-have gaps most likely to fail screening, and honest next steps.
+Add a job (a link to the posting, or a PDF/Word/text file) and upload your resume. You get a fit score, a table of every requirement marked *Met*, *Partial* or *Gap* with quoted evidence, the must-have gaps most likely to fail screening, and honest next steps.
+
+**Tailor Resume** then rewrites your resume for that job using only facts it already contains, flags any figure that isn't in your original, and re-scores it against the same requirements so you can see the improvement.
 
 Then, for the interview: **Interview Prep** researches the company online and gives you its *Company Culture* and *Current Trends*, a *Realistic* and an *Ambitious Expected Salary* based on your current CTC and public salary data, topics to *Prepare About*, and a 20-question *Mock Interview* (8 hard, 8 medium, 4 easy), with source links.
 
@@ -26,6 +28,14 @@ Job description ──► 1. Extract requirements ──► 2. Assess each one �
 3. **Verify evidence (the guardrail).** Every quote is checked against the resume text in code. Quotes that can't be found are thrown away, and the requirement is downgraded. A model can't talk its way to a "Met".
 4. **Score and report.** Must-haves count double. Must-have gaps are flagged as likely screening risks.
 
+### Tailor resume
+
+The tailored resume may reorder, reword and surface existing evidence in the job's vocabulary. It may not add employers, titles, tools, numbers or achievements. Code checks every figure against the original resume, blanks any "before" quote the original doesn't contain, and re-assesses the new version against the original requirements (with the same quote check). Requirements the resume can't support become questions for the user ("Have you worked with WordPress? If so, add…"), never invented lines.
+
+### Reading job links
+
+Known job boards (Greenhouse, Lever) are read through their public APIs; other career sites through the schema.org `JobPosting` data most of them publish, then the page's main text. Only public web addresses are fetched (no localhost or private networks, redirects re-checked, size and time limits). LinkedIn and Indeed block automated reading, so the app tells the user to save those pages as PDF and upload them.
+
 ### Interview prep
 
 ```
@@ -47,6 +57,9 @@ Every rating and salary figure must come with a source URL. If web search isn't 
 | Strict JSON output, parsed and validated in code | Results can be checked, tested and rendered reliably. |
 | Interview prep shows its sources and its warnings | Salary advice is only as good as its data. Showing the links, and flagging a figure below your current pay, keeps the person in charge of the number they ask for. |
 | Mock interview quotas are enforced in code | "8 hard, 8 medium, 4 easy" is a promise to the user; missing questions are requested again rather than silently dropped. |
+| Tailoring re-scores against the *same* requirements | A before/after score is only meaningful if the yardstick doesn't move. |
+| New figures in a tailored resume are flagged, not trusted | An invented "+40%" is the most damaging thing an AI resume writer can do; code catches it. |
+| No downloads; results stay on the page | Keeps the workflow (fit → tailor → prepare) in one place. |
 | An offline keyword baseline | Lets anyone try the tool without an API key, and gives a baseline to measure the LLM against. |
 
 ## Example
@@ -82,7 +95,7 @@ python -m job_fit --jd my_job.txt --resume my_resume.txt --prep --ctc 4160000 --
     --location "Ahmedabad, India" --prep-out prep.md
 ```
 
-Use plain-text files for the job description and resume. Choose a different Claude model with `--model` or the `JOBFIT_MODEL` environment variable.
+`--jd` takes a file (.pdf, .docx, .doc, .txt, .md) or a link; `--resume` takes a file. Choose a different Claude model with `--model` or the `JOBFIT_MODEL` environment variable.
 
 ### Web app
 
@@ -91,11 +104,11 @@ streamlit run streamlit_app.py
 ```
 
 The web app has three tabs:
-- **Showcase:** a finished analysis of the fictional sample, ready the moment the page opens.
-- **Try it yourself:** paste or upload (.txt, .md or .pdf) a job description and resume. Visitors can enter their own Anthropic API key for the AI analysis; without one, the free offline baseline runs. With a key, they can also generate **Interview Prep** (company name, current CTC and location are the extra inputs).
+- **See a sample report:** a finished analysis of the fictional sample, ready the moment the page opens.
+- **Check my fit:** add the job by link or file and upload a resume (.pdf, .docx, .doc, .txt or .md); a progress bar tracks job → resume → fit → tailor → prepare. Visitors can enter their own Anthropic API key for the AI analysis; without one, the free offline baseline runs. With a key, they can also **Tailor my resume** and generate **Interview Prep** (company, current CTC and location are the extra inputs).
 - **How it works:** the method in four steps.
 
-**Cost and safety design:** the owner's API key is used only to analyse the fixed sample in the Showcase tab, and that result is cached, so visitors can't spend it. Interview prep always runs on the visitor's key. Visitor keys are used for a single request and never stored, and inputs are capped at 20,000 characters.
+**Cost and safety design:** the owner's API key is used only to analyse the fixed sample report, and that result is cached, so visitors can't spend it. Tailoring and interview prep always run on the visitor's key. Visitor keys are used for a single request and never stored, inputs are capped at 20,000 characters, and nothing is offered for download: results stay on the page.
 
 **Deploying on Streamlit Community Cloud:** create an app from this repository with `streamlit_app.py` as the main file, then add `ANTHROPIC_API_KEY = "..."` under the app's **Secrets**. Never commit keys to the repository (`.streamlit/secrets.toml` is git-ignored).
 
@@ -113,7 +126,7 @@ The tests run without an API key. They cover the scoring rules, the evidence che
 ## Limitations
 
 - It judges what the resume **says**, not the person. Experience that isn't written down shows up as a gap, by design.
-- The command line takes plain text; the web app also reads PDFs. Word files aren't supported yet, and PDFs with unusual layouts may extract imperfectly.
+- PDFs with unusual layouts (columns, text in images) may extract imperfectly; the app shows the text it read so users can check. Old .doc files need `antiword` on the server (installed via `packages.txt`).
 - The quote check proves a quote exists, not that it truly supports the requirement. Final judgment still sits with a human reviewer.
 - Salary figures and company details come from public web sources, which can be thin or out of date, especially outside the US. Check the source links before you name a number.
 - Don't paste resumes you don't have permission to share into any third-party AI service.
@@ -122,7 +135,8 @@ The tests run without an API key. They cover the scoring rules, the evidence che
 
 - [x] Simple web interface (Streamlit), with PDF upload
 - [x] Interview prep: company culture, trends, salary guidance, topics and a mock interview
-- [ ] Word resume input
+- [x] Word (.docx, .doc) input and job links
+- [x] Honest resume tailoring with before/after score
 - [ ] Labelled evaluation set and accuracy report
 - [ ] Side-by-side comparison of multiple job descriptions
 
