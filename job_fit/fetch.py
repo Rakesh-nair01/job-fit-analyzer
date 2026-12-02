@@ -137,10 +137,16 @@ def _board_api(url: str) -> str | None:
 def _from_board_api(api_url: str) -> tuple[str, str] | None:
     try:
         resp, _ = _get(api_url)
+    except FetchError:
+        return None  # API unreachable: fall back to reading the page itself
+    try:
+        if resp.status_code == 404 and "greenhouse" in api_url:
+            raise FetchError("That job isn't on the company's Greenhouse board any more. The posting has probably "
+                             "closed, or the company has moved to another careers site.")
         if resp.status_code != 200:
             return None
         data = resp.json()
-    except (FetchError, ValueError):
+    except ValueError:
         return None
     if "content" in data:  # Greenhouse
         title = data.get("title", "")

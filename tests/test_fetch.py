@@ -81,3 +81,9 @@ def test_private_addresses_are_refused(monkeypatch):
 
 def test_html_to_text_keeps_list_items():
     assert html_to_text("<ul><li>One</li><li>Two</li></ul>") == "- One\n- Two"
+
+
+def test_closed_greenhouse_job_says_so(web):
+    web["https://boards-api.greenhouse.io/v1/boards/acme/jobs/9"] = Resp(status=404, ctype="application/json")
+    with pytest.raises(FetchError, match="probably closed"):
+        fetch_job_description("https://job-boards.greenhouse.io/acme/jobs/9")
