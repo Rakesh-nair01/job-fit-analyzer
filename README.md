@@ -59,7 +59,8 @@ Every rating and salary figure must come with a source URL. If web search isn't 
 | Mock interview quotas are enforced in code | "8 hard, 8 medium, 4 easy" is a promise to the user; missing questions are requested again rather than silently dropped. |
 | Tailoring re-scores against the *same* requirements | A before/after score is only meaningful if the yardstick doesn't move. |
 | New figures in a tailored resume are flagged, not trusted | An invented "+40%" is the most damaging thing an AI resume writer can do; code catches it. |
-| No downloads; results stay on the page | Keeps the workflow (fit → tailor → prepare) in one place. |
+| Results stay on the page; only the tailored resume downloads | Keeps the workflow (fit → tailor → prepare) in one place, while letting people actually use the resume they tailored. |
+| Tailored resume exports as Word or PDF, ATS-friendly | One column, real text, standard headings and a Calibri-compatible font (Carlito, bundled under the SIL OFL), so applicant tracking systems can read it. Word for further edits, PDF for a fixed layout. |
 | An offline keyword baseline | Lets anyone try the tool without an API key, and gives a baseline to measure the LLM against. |
 
 ## Example
@@ -108,7 +109,7 @@ The web app has three tabs:
 - **Check my fit:** add the job by link or file and upload a resume (.pdf, .docx, .doc, .txt or .md); a progress bar tracks job → resume → fit → tailor → prepare. Visitors can enter their own Anthropic API key for the AI analysis; without one, the free offline baseline runs. With a key, they can also **Tailor my resume** and generate **Interview Prep** (company, current CTC and location are the extra inputs).
 - **How it works:** the method in four steps.
 
-**Cost and safety design:** the owner's API key is used only to analyse the fixed sample report, and that result is cached, so visitors can't spend it. Tailoring and interview prep always run on the visitor's key. Visitor keys are used for a single request and never stored, inputs are capped at 20,000 characters, and nothing is offered for download: results stay on the page.
+**Cost and safety design:** the owner's API key is used only to analyse the fixed sample report, and that result is cached, so visitors can't spend it. Tailoring and interview prep always run on the visitor's key. Visitor keys are used for a single request and never stored, inputs are capped at 20,000 characters, and results stay on the page: the only download is the tailored resume, as Word (.docx) or PDF.
 
 **Deploying on Streamlit Community Cloud:** create an app from this repository with `streamlit_app.py` as the main file, then add `ANTHROPIC_API_KEY = "..."` under the app's **Secrets**. Never commit keys to the repository (`.streamlit/secrets.toml` is git-ignored).
 
@@ -137,6 +138,7 @@ The tests run without an API key. They cover the scoring rules, the evidence che
 - [x] Interview prep: company culture, trends, salary guidance, topics and a mock interview
 - [x] Word (.docx, .doc) input and job links
 - [x] Honest resume tailoring with before/after score
+- [x] Download the tailored resume as Word or PDF
 - [ ] Labelled evaluation set and accuracy report
 - [ ] Side-by-side comparison of multiple job descriptions
 

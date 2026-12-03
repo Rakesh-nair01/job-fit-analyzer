@@ -7,7 +7,7 @@ Cost and safety model:
   which is cached, so visitors never spend it.
 - Everything else uses the visitor's own key, for one request at a time, never stored. Without a key,
   the fit analysis falls back to a free keyword baseline.
-- Results stay on the page: there are no downloads.
+- Results stay on the page; the only download is the tailored resume (Word or PDF).
 """
 
 from __future__ import annotations
@@ -94,6 +94,7 @@ border-color:#DCE5E0 !important;color:#7A8A83 !important}
 .st-key-card-job,.st-key-card-cv{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px !important}
 .st-key-card-job h4,.st-key-card-cv h4{margin-top:0;padding-top:0}
 :focus-visible{outline:3px solid var(--gold) !important;outline-offset:2px}
+[data-testid="stPopover"] button{border-color:var(--pine);color:var(--pine);font-weight:700}
 .st-key-tailor-btn button,.st-key-prep-btn button{background:var(--gold) !important;border-color:var(--gold) !important;
 color:var(--pine) !important;font-weight:700}
 .st-key-tailor-btn button:hover,.st-key-prep-btn button:hover{filter:brightness(.95)}
@@ -250,6 +251,32 @@ def render_report(report: FitReport, show_next_steps: bool = True) -> None:
             st.markdown(f"- **{md(a.requirement.text)}** · {md(a.suggestion)}")
 
 
+@st.cache_data(show_spinner=False, max_entries=20)
+def export_resume(text: str, fmt: str) -> bytes:
+    from job_fit.export import to_docx, to_pdf
+    return to_docx(text) if fmt == "docx" else to_pdf(text)
+
+
+def download_tailored(text: str) -> None:
+    """Download button for the tailored resume; asks Word or PDF first."""
+    from job_fit.export import file_stem
+    with st.popover("Download tailored resume", icon=":material/download:"):
+        choice = st.radio("Choose a format", ["Word document (.docx)", "PDF document (.pdf)"], key="dl-format",
+                          help="Word is best if you want to edit it further; PDF keeps the layout fixed.")
+        fmt = "docx" if choice.startswith("Word") else "pdf"
+        mime = ("application/vnd.openxmlformats-officedocument.wordprocessingml.document" if fmt == "docx"
+                else "application/pdf")
+        try:
+            data = export_resume(text, fmt)
+        except Exception as exc:
+            print(f"[export] {fmt}: {type(exc).__name__}: {exc}", file=sys.stderr)
+            st.error(f"Couldn't create the {fmt.upper()} file. Try the other format.")
+            return
+        st.download_button(f"Download .{fmt}", data, file_name=f"{file_stem(text)}.{fmt}", mime=mime,
+                           type="primary", key="dl-tailored", icon=":material/download:", width="stretch")
+        st.caption("Check every line before you send it: you're the one who'll be asked about it in the interview.")
+
+
 def render_tailored(t, before: FitReport) -> None:
     st.markdown("### Your tailored resume")
     if t.report:
@@ -261,6 +288,7 @@ def render_tailored(t, before: FitReport) -> None:
         st.warning(md(w))
     left, right = st.columns([3, 2], gap="large")
     with left:
+        download_tailored(t.text)
         with st.container(key="paper"):
             st.markdown(md(t.text))
     with right:
