@@ -35,7 +35,7 @@ def all_markdown(at):
     return " ".join(m.value for m in at.markdown)
 
 
-def test_page_loads_without_key_and_has_no_downloads():
+def test_page_loads_without_key_and_has_no_downloads_before_tailoring():
     at = app()
     assert not at.exception
     assert "Know your fit before you apply" in all_markdown(at)
@@ -144,3 +144,9 @@ def test_tailored_resume_renders_with_score_change():
     assert "Your tailored resume" in text and f"{after.score:.0f}</span>" in text
     assert "Add these only if they're true" in text
     assert any("40%" in w.value for w in at.warning)
+    # Download asks for a format, then offers the matching file
+    fmt = at.radio(key="dl-format")
+    assert fmt.options == ["Word document (.docx)", "PDF document (.pdf)"]
+    assert at.get("download_button")
+    fmt.set_value("PDF document (.pdf)").run()
+    assert not at.exception and at.get("download_button")

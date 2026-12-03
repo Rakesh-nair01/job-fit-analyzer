@@ -9,13 +9,13 @@ dependencies = ["anthropic>=2.0,<3"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
-web = ["streamlit>=1.50,<2", "pypdf>=5,<8", "python-docx>=1.1,<2", "beautifulsoup4>=4.12,<5", "requests>=2.31,<3"]
+web = ["streamlit>=1.50,<2", "pypdf>=5,<8", "python-docx>=1.1,<2", "beautifulsoup4>=4.12,<5", "requests>=2.31,<3", "fpdf2>=2.7,<3"]
 
 [tool.setuptools.packages.find]
 include = ["job_fit*"]
 
 [tool.setuptools.package-data]
-job_fit = ["prompts/*.txt"]
+job_fit = ["prompts/*.txt", "fonts/*.ttf", "fonts/OFL.txt"]
 
 [build-system]
 requires = ["setuptools>=68"]
